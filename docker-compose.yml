@@ -1,0 +1,41 @@
+services:
+  mariadb:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: "RootPass123!"
+      MARIADB_DATABASE: "moodle"
+      MARIADB_USER: "moodle"
+      MARIADB_PASSWORD: "MoodlePass123!"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root -p$MARIADB_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  moodle:
+    image: bitnamilegacy/moodle:5.0.2-debian-12-r2
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    environment:
+      BITNAMI_DEBUG: "true"
+      MOODLE_DATABASE_TYPE: "mariadb"
+      MOODLE_DATABASE_HOST: "mariadb"
+      MOODLE_DATABASE_PORT_NUMBER: "3306"
+      MOODLE_DATABASE_NAME: "moodle"
+      MOODLE_DATABASE_USER: "moodle"
+      MOODLE_DATABASE_PASSWORD: "MoodlePass123!"
+      MOODLE_EMAIL: "admin@example.com"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - moodle_data:/bitnami/moodle
+      - moodledata:/bitnami/moodledata
+
+volumes:
+  mariadb_data:
+  moodle_data:
+  moodledata:
